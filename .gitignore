@@ -1,0 +1,5 @@
+*.tdr
+*.plt
+*.log
+*_bnd.*
+*_msh.*
