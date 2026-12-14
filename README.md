@@ -59,13 +59,16 @@ TriGate-FinFET-TCAD/
 │   └── finfet_structure_restored.scm
 │
 ├── SMesh/
-│   └── finfet_balanced3_msh.cmd
+│   └── finfet_balanced_msh.cmd
 │
 ├── SDevice/
 │   ├── finfet_fullgate_des.cmd
 │   ├── finfet_lowdrain_des.cmd
 │   └── finfet_idvg_des.cmd
+|   |___finfet_idvg_sat_des.cmd
 │
+└── Plots/
+    ├── finfet_plots.tcl
 └── Results/
     ├── FinFET_results.txt
     └── FinFET_IdVg.png
