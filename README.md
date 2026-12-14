@@ -73,6 +73,12 @@ TriGate-FinFET-TCAD/
     ├── FinFET_results.txt
     └── FinFET_IdVg.png
 ```
+## How to run
+
+sde -e -l SDE/finfet_structure_restored.scm
+snmesh SMesh/finfet_balanced
+sdevice SDevice/finfet_idvg_des.cmd
+svisual -batch Plots/finfet_plots.tcl
 
 ## Future Scope
 
