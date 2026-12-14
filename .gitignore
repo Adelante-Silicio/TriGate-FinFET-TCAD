@@ -1,5 +1,16 @@
+# Sentaurus generated files
 *.tdr
 *.plt
 *.log
 *_bnd.*
-*_msh.*
+*_msh.tdr
+*.sat
+*.rcf
+n*_*.cmd
+# Python
+__pycache__/
+*.pyc
+# Sweep case folders (keep summary + PNGs)
+Results/sweeps/*/
+!Results/sweeps/*.png
+!Results/sweeps/*.csv
