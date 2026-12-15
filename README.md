@@ -37,30 +37,30 @@ TriGate-FinFET-TCAD/
 ├── .gitignore
 │
 ├── SDE/
-│   └── finfet_structure_restored.scm     # 3D geometry, contacts (parametrised with (define ...))
+│   └── finfet_structure_restored.scm     
 ├── SMesh/
-│   └── finfet_balanced3_msh.cmd          # doping placement + refinement windows
+│   └── finfet_balanced3_msh.cmd          
 ├── Mesh_Files/
-│   ├── finfet_structure_restored_bnd.tdr # device structure written by SDE
-│   └── finfet_balanced3_msh.tdr          # 3D mesh written by snmesh (~46,000 elements)
+│   ├── finfet_structure_restored_bnd.tdr 
+│   └── finfet_balanced3_msh.tdr         
 ├── SDevice/
-│   ├── finfet_fullgate_des.cmd           # equilibrium (zero-bias) check
-│   ├── finfet_lowdrain_des.cmd           # drain ramp to 0.05 V
-│   ├── finfet_idvg_des.cmd               # Id-Vg, Vd = 0.05 V (linear region)
-│   └── finfet_idvg_sat_des.cmd           # Id-Vg, Vd = 0.8 V (saturation, for DIBL)
+│   ├── finfet_fullgate_des.cmd           
+│   ├── finfet_lowdrain_des.cmd           
+│   ├── finfet_idvg_des.cmd               
+│   └── finfet_idvg_sat_des.cmd           
 ├── Plots/
-│   ├── finfet_plots.tcl                  # SVisual: Id-Vg PNGs
-│   └── finfet_contours.tcl               # SVisual: 3D cut-plane contour PNGs
+│   ├── finfet_plots.tcl                  
+│   └── finfet_contours.tcl               
 ├── Python/
-│   ├── tcad_utils.py                     # .plt reader + Vth / SS / gm / DIBL extraction
-│   ├── plot_idvg.py                      # Id-Vg, gm, SS PNGs + metrics.json
-│   ├── plot_tdr.py                       # 2D slice of a field from a .tdr (HDF5)
-│   ├── plot_idvg_lab.py                  # single-file Id-Vg plotter (numpy + matplotlib)
-│   ├── metrics_nodeps.py                 # Vth / SS / Ion metrics + CSV, plain Python only
-│   └── run_sweep.py                      # geometry sweeps: generate -> run -> collect -> PNG
+│   ├── tcad_utils.py                    
+│   ├── plot_idvg.py                      
+│   ├── plot_tdr.py                       
+│   ├── plot_idvg_lab.py                  
+│   ├── metrics_nodeps.py                 
+│   └── run_sweep.py                      
 └── Results/
     ├── FinFET_results.txt
-    └── *.png                             # generated plots
+    └── *.png                             
 ```
 
 ## Simulation workflow
@@ -108,30 +108,10 @@ python Python/plot_idvg.py --lin SDevice/sweep_finfet_idvg_des.plt \
 cd SDevice && svisual -batch ../Plots/finfet_contours.tcl     # contour PNGs -> ../Results
 ```
 
-**Checks after each step**
-
-| Step | Check |
-|---|---|
-| `sde` | `finfet_structure_restored_bnd.tdr` has today's timestamp |
-| `snmesh` | log reports tens of thousands of elements (about 46,000), file size ~560 KB |
-| `sdevice` | `NumberOfVertices` in `finfet_idvg_des.log` is in the thousands, not tens |
-
-**Common problems**
-
-- `Couldn't locate boundary file ..._bnd.tdr`: the boundary `.tdr` is not in the folder where `snmesh` runs.
-- Mesh has only ~90 elements: `snmesh` ran without reading the command file. Call it as `snmesh finfet_balanced3_msh`
-  (with `_msh`) so it finds `finfet_balanced3_msh.cmd`.
-
-## Mesh and structure files
-
-`Mesh_Files/` contains the boundary file (`*_bnd.tdr`) and the mesh (`*_msh.tdr`) so the geometry and mesh can be opened
-without rerunning SDE or snmesh:
 
 ```bash
 svisual Mesh_Files/finfet_balanced3_msh.tdr &
 ```
-
-Generated simulation outputs (`*.plt`, `*.log`, snapshot `*.tdr`) are not committed; `.gitignore` excludes them.
 
 ## Output plots (PNG)
 
@@ -145,9 +125,6 @@ Generated simulation outputs (`*.plt`, `*.log`, snapshot `*.tdr`) are not commit
 | `Results/*_eDensity_*.png` | Electron density, mid-plane and cross-section |
 | `Results/*_ElectrostaticPotential_*.png` | Potential contours |
 | `Results/*_ElectricField_*.png` | Electric-field contours |
-
-![Id-Vg log](Results/Id_Vg_log.png)
-![Id-Vg linear](Results/Id_Vg_linear.png)
 
 ## Geometry sweeps (design variations)
 
@@ -195,10 +172,6 @@ Extracted with `Python/plot_idvg.py` (constant-current Vth uses Id = 1e-7 A).
   fin sections at the low drain bias of 0.05 V.
 - A positive Vth requires a different gate work function (for example a mid-gap metal gate, about 4.6 eV) and is
   listed as a design variation.
-
-An earlier run of the original structure (gate swept 0–0.8 V, Vd = 0.05 V) gave Id = 3.721 µA at Vg = 0.8 V.
-That structure had the two sidewall gate regions without a gate contact and a very coarse mesh, so those numbers are
-superseded by the results above.
 
 ## Future scope
 
