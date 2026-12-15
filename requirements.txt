@@ -1,3 +1,14 @@
-numpy
-matplotlib
-h5py
+# Python packages for the post-processing scripts in Python/
+# Version markers keep this installable on the old Python 3.6 used on the lab machine.
+# On Python 3.6 install with:  python3 -m pip install --user --upgrade pip
+#                              python3 -m pip install --user --only-binary=:all: -r requirements.txt
+
+numpy>=1.19,<2; python_version < "3.9"
+numpy>=1.23;    python_version >= "3.9"
+
+matplotlib>=3.3,<3.4; python_version < "3.7"
+matplotlib>=3.5;      python_version >= "3.7"
+
+# only needed by Python/plot_tdr.py (reading .tdr files)
+h5py>=2.10,<3.2; python_version < "3.7"
+h5py>=3.6;       python_version >= "3.7"
