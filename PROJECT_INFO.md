@@ -62,7 +62,7 @@ Physical models: Fermi statistics, doping-dependent mobility, high-field velocit
 `SDE/finfet_structure_restored.scm` builds the source, channel and drain silicon regions, the 2 nm gate oxide, and the polysilicon gate on the left, right and top of the fin. All three gate pieces are assigned to the same `gate` contact so that every gate face is biased.
 
 **Step 2 – Mesh generation (SMesh).**
-`SMesh/finfet_balanced3_msh.cmd` places the channel, source, drain and gate doping and defines the refinement windows (channel, gate region and Si/SiO₂ interface, with at least 4 elements across the fin width).
+`SMesh/finfet_balanced3_msh.cmd` places the channel, source, drain and gate doping and defines the refinement windows (whole device, channel, gate region and Si/SiO₂ interface, with at least 4 elements across the fin width). The boundary file `finfet_structure_restored_bnd.tdr` is copied into `SMesh/` and the mesher is run as `snmesh finfet_balanced3_msh`. The resulting mesh has about 46,000 elements. The `_msh` suffix in the command is needed so that `snmesh` finds and reads the command file.
 
 **Step 3 – Device simulation (SDevice).**
 - Equilibrium check (`finfet_fullgate_des.cmd`) and drain ramp check (`finfet_lowdrain_des.cmd`).
@@ -81,6 +81,23 @@ Physical models: Fermi statistics, doping-dependent mobility, high-field velocit
 
 ---
 
+### Run commands
+```bash
+sde -e -l SDE/finfet_structure_restored.scm
+cp finfet_structure_restored_bnd.tdr SMesh/ && cd SMesh
+snmesh finfet_balanced3_msh
+cp finfet_balanced3_msh.tdr .. && cd ../SDevice
+sdevice finfet_idvg_des.cmd
+sdevice finfet_idvg_sat_des.cmd
+```
+
+### Verification checks
+- The `_bnd.tdr` file has a current timestamp after `sde`.
+- The mesh log reports about 46,000 elements (a mesh of only ~90 elements means the refinement was not applied).
+- `NumberOfVertices` in the SDevice log is in the thousands.
+
+---
+
 ## 6. Extracted Parameters
 
 | Parameter | Method |
@@ -95,15 +112,24 @@ Physical models: Fermi statistics, doping-dependent mobility, high-field velocit
 
 ## 7. Simulation Results
 
-> To be completed after running the corrected flow. Fill in from `Results/metrics.json`.
+Id–Vg at Vd = 0.05 V, Vg swept from −0.5 V to 0.8 V on the refined mesh (46,010 elements, 8,865 vertices).
 
 | Quantity | Vd = 0.05 V | Vd = 0.8 V |
 |---|---|---|
-| Vth (constant current) | – | – |
-| Subthreshold swing (mV/dec) | – | – |
-| Ion at Vg = 0.8 V | – | – |
-| Ioff at Vg = 0 V | – | – |
-| DIBL (mV/V) | – | |
+| Vth (constant current, 1e-7 A) | −0.172 V | pending |
+| Vth (maximum-gm extrapolation) | −0.122 V | pending |
+| Minimum subthreshold swing | 64.8 mV/dec | pending |
+| Id at Vg = −0.5 V | 1.0 × 10⁻¹² A | pending |
+| Id at Vg = 0 V | 4.0 µA | pending |
+| Ion (Vg = 0.8 V) | 20.0 µA | pending |
+| Peak transconductance gm | 41.1 µS | pending |
+| DIBL | pending (needs the Vd = 0.8 V sweep) | |
+
+**Interpretation**
+- The subthreshold swing of about 65 mV/dec is close to the ideal 60 mV/dec at 300 K, indicating strong gate control.
+- Vth is negative: the n⁺ poly gate on a lightly doped p-channel makes the device normally-on at Vg = 0 V. The conventional Ion/Ioff with Ioff at Vg = 0 V is therefore not reported. Across the full sweep the current spans about seven decades (1e-12 A to 2e-5 A).
+- The drain current flattens at high Vg, consistent with source/drain series resistance in the narrow fin at low Vd.
+- Next step: a mid-gap gate work function (about 4.6 eV) to shift Vth positive.
 
 ---
 
@@ -119,6 +145,9 @@ TriGate-FinFET-TCAD/
 │   └── finfet_structure_restored.scm
 ├── SMesh/
 │   └── finfet_balanced3_msh.cmd
+├── Mesh_Files/
+│   ├── finfet_structure_restored_bnd.tdr
+│   └── finfet_balanced3_msh.tdr
 ├── SDevice/
 │   ├── finfet_fullgate_des.cmd
 │   ├── finfet_lowdrain_des.cmd
@@ -150,7 +179,7 @@ TriGate-FinFET-TCAD/
 
 ## 10. Expected Outcomes
 - A working 3D Tri-Gate FinFET structure with all gate faces biased.
-- A refined 3D mesh that resolves the fin and the oxide interface.
+- A refined 3D mesh (about 46,000 elements) that resolves the fin and the oxide interface, stored in `Mesh_Files/`.
 - Id–Vg curves in the subthreshold, linear and saturation regimes.
 - Extracted Vth, SS, DIBL and Ion/Ioff, with PNG plots of the characteristics.
 - Contour plots of carrier density, potential and field.
