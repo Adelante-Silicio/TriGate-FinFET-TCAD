@@ -1,194 +1,271 @@
-# 3D Tri-Gate n-FinFET TCAD Simulation
+D Tri-Gate n-FinFET TCAD Simulation
 
-A three-dimensional tri-gate n-channel FinFET modelled and simulated with **Synopsys Sentaurus TCAD**.
-The repository contains the full flow: structure creation, 3D meshing, electrical simulation
-(Id–Vg at low and high drain bias), automated post-processing in Python, and geometry sweeps.
+This project focuses on designing and simulating a 3D Tri-Gate n-channel FinFET using Synopsys Sentaurus TCAD.
 
-## Device specifications
+The project includes device structure creation, 3D mesh generation, electrical simulation, result analysis and geometry variations using Python.
+1. Device Specifications
 
-| Parameter | Value |
-|---|---|
-| Architecture | 3D tri-gate (gate wraps left, right and top of the fin) |
-| Gate length (Lg) | 40 nm |
-| Fin width (Wfin) | 10 nm |
-| Fin height (Hfin) | 40 nm |
-| Gate oxide (SiO₂) thickness | 2 nm |
-| Gate (n⁺ poly-Si) thickness | 20 nm |
-| Source / drain length | 30 nm each |
-| Channel doping | Boron, 1 × 10¹⁶ cm⁻³ |
-| Source / drain doping | Arsenic, 1 × 10²⁰ cm⁻³ |
-| Gate doping | Arsenic, 1 × 10²⁰ cm⁻³ (n⁺ poly) |
+Parameter
+	
 
-## Tools
+Value
 
-- Synopsys Sentaurus Structure Editor (SDE)
-- Synopsys Sentaurus Mesh (SMesh / `snmesh`)
-- Synopsys Sentaurus Device (SDevice)
-- Synopsys Sentaurus Visual (SVisual)
-- Python 3 (`numpy`, `matplotlib`, `h5py`) for post-processing
+Device type
+	
 
-## Project structure
+3D Tri-Gate n-FinFET
 
-```
+Gate length
+	
+
+40 nm
+
+Fin width
+	
+
+10 nm
+
+Fin height
+	
+
+40 nm
+
+Gate oxide thickness
+	
+
+2 nm
+
+Gate material
+	
+
+n+ Poly-Silicon
+
+Gate thickness
+	
+
+20 nm
+
+Source/Drain length
+	
+
+30 nm
+
+Channel doping
+	
+
+Boron, 1 × 10¹⁶ cm⁻³
+
+Source/Drain doping
+	
+
+Arsenic, 1 × 10²⁰ cm⁻³
+
+Gate doping
+	
+
+Arsenic, 1 × 10²⁰ cm⁻³
+2. Tools Used
+
+    Sentaurus Structure Editor (SDE)
+
+    Sentaurus Mesh (SMesh)
+
+    Sentaurus Device (SDevice)
+
+    Sentaurus Visual (SVisual)
+
+    Python (NumPy, Matplotlib, h5py)
+
+3. Project Structure
 TriGate-FinFET-TCAD/
+│
 ├── README.md
 ├── PROJECT_INFO.md
 ├── requirements.txt
-├── .gitignore
 │
 ├── SDE/
-│   └── finfet_structure_restored.scm     
+│   └── finfet_structure_restored.scm
+│
 ├── SMesh/
-│   └── finfet_balanced3_msh.cmd          
+│   └── finfet_balanced3_msh.cmd
+│
 ├── Mesh_Files/
-│   ├── finfet_structure_restored_bnd.tdr 
-│   └── finfet_balanced3_msh.tdr         
+│   ├── finfet_structure_restored_bnd.tdr
+│   └── finfet_balanced3_msh.tdr
+│
 ├── SDevice/
-│   ├── finfet_fullgate_des.cmd           
-│   ├── finfet_lowdrain_des.cmd           
-│   ├── finfet_idvg_des.cmd               
-│   └── finfet_idvg_sat_des.cmd           
+│   ├── finfet_fullgate_des.cmd
+│   ├── finfet_lowdrain_des.cmd
+│   ├── finfet_idvg_des.cmd
+│   └── finfet_idvg_sat_des.cmd
+│
 ├── Plots/
-│   ├── finfet_plots.tcl                  
-│   └── finfet_contours.tcl               
+│   ├── finfet_plots.tcl
+│   └── finfet_contours.tcl
+│
 ├── Python/
-│   ├── tcad_utils.py                    
-│   ├── plot_idvg.py                      
-│   ├── plot_tdr.py                       
-│   ├── plot_idvg_lab.py                  
-│   ├── metrics_nodeps.py                 
-│   └── run_sweep.py                      
+│   ├── tcad_utils.py
+│   ├── plot_idvg.py
+│   ├── plot_tdr.py
+│   ├── plot_idvg_lab.py
+│   ├── metrics_nodeps.py
+│   └── run_sweep.py
+│
 └── Results/
     ├── FinFET_results.txt
-    └── *.png                             
-```
+    └── *.png
+4. Simulation Steps
 
-## Simulation workflow
+The project was completed in the following stages:
 
-1. **Structure (SDE)** – source, channel and drain silicon; 2 nm SiO₂ on both fin sidewalls and the top;
-   n⁺ poly-Si gate wrapping the fin on three sides. The left, right and top gate pieces are all assigned to the
-   **same `gate` contact**, so every gate face is driven. Source and drain contacts are on the end faces of the fin.
-2. **Mesh (SMesh)** – doping (channel, source, drain, gate) is placed here; refinement windows cover the whole device,
-   the channel, the gate region and the Si/SiO₂ interface (≥ 4 elements across the 10 nm fin). The resulting mesh has
-   about 46,000 elements. Without these placements `snmesh` produces only ~90 elements and the simulation is meaningless.
-3. **Equilibrium** – Poisson, then coupled Poisson–electron–hole solution at zero bias.
-4. **Id–Vg, linear region** – gate ramped to −0.5 V, drain to 0.05 V (ramps written to `ramp_*.plt`),
-   then the gate swept from −0.5 V to 0.8 V (`sweep_finfet_idvg_des.plt`). 3D snapshots are saved at
-   Vg = −0.5, 0, 0.4 and 0.8 V.
-5. **Id–Vg, saturation** – same sweep at Vd = 0.8 V (`sweep_finfet_idvg_sat_des.plt`).
-6. **Post-processing** – Python extracts Vth, SS, DIBL, Ion/Ioff and gm and writes PNG plots.
+    Structure Creation: Created the silicon fin with source, channel and drain regions. Added a 2 nm SiO₂ layer and a gate covering the top and both sides of the fin.
 
-Physics: Fermi statistics, doping-dependent mobility, high-field saturation, normal-field mobility degradation,
-OldSlotboom band-gap narrowing.
+    Mesh Generation: Generated a 3D mesh with approximately 46,010 elements. Fine meshing was used around the channel and gate oxide.
 
-## How to run
+    Equilibrium Simulation: Simulated the device at zero bias to obtain its initial electrical condition.
 
-```bash
-pip install -r requirements.txt
+    Linear Region Simulation: Applied a drain voltage of 0.05 V and swept the gate voltage from −0.5 V to 0.8 V.
 
-# 1. structure (writes finfet_structure_restored_bnd.tdr in the current folder)
-sde -e -l SDE/finfet_structure_restored.scm
+    Saturation Region Simulation: Repeated the gate voltage sweep with a drain voltage of 0.8 V.
 
-# 2. mesh: the boundary file must be in SMesh/, and the argument ends in _msh
-cp finfet_structure_restored_bnd.tdr SMesh/
-cd SMesh
-snmesh finfet_balanced3_msh
-cp finfet_balanced3_msh.tdr ..          # SDevice reads ../finfet_balanced3_msh.tdr
-cd ..
+    Result Analysis: Used Python to plot the results and calculate important device parameters.
 
-# 3. device simulation
-cd SDevice
-sdevice finfet_idvg_des.cmd
-sdevice finfet_idvg_sat_des.cmd
-cd ..
+The physical models used include Fermi statistics, doping-dependent mobility, high-field saturation, normal-field mobility degradation and band-gap narrowing.
+5. Simulation Results
 
-# 4. plots (PNG)
-python Python/plot_idvg.py --lin SDevice/sweep_finfet_idvg_des.plt \
-                           --sat SDevice/sweep_finfet_idvg_sat_des.plt --out Results
-cd SDevice && svisual -batch ../Plots/finfet_contours.tcl     # contour PNGs -> ../Results
-```
+The following results were obtained from the Id–Vg simulation at a drain voltage of 0.05 V.
+
+Parameter
+	
+
+Result
+
+Threshold voltage (constant current)
+	
+
+−0.172 V
+
+Threshold voltage (maximum gm)
+	
+
+−0.122 V
+
+Minimum Subthreshold Swing
+	
+
+64.8 mV/dec
+
+Drain current at Vg = −0.5 V
+	
+
+1 × 10⁻¹² A
+
+Drain current at Vg = 0 V
+	
+
+4 µA
+
+ON current at Vg = 0.8 V
+	
+
+20 µA
+
+Maximum transconductance
+	
+
+41.1 µS
+
+Note: DIBL calculation is pending until the saturation-region results are processed.
+6. Observations
+
+    The device achieved a minimum subthreshold swing of approximately 65 mV/dec.
+
+    The threshold voltage is negative, meaning the device is ON even at zero gate voltage.
+
+    The drain current increases as the gate voltage increases.
+
+    The gate controls the channel through its top and two side surfaces.
+
+    The current becomes less sensitive to gate voltage at higher gate voltages, partly due to source and drain resistance.
+
+The negative threshold voltage is mainly related to the work function of the n+ polysilicon gate.
+7. Python-Based Analysis
+
+Python scripts are used to automatically analyse the simulation results.
+
+The following parameters are extracted:
+
+    Threshold voltage (Vth)
+
+    Subthreshold swing (SS)
+
+    Drain current (Id)
+
+    Transconductance (gm)
+
+    ON/OFF current ratio (Ion/Ioff)
+
+    Drain-Induced Barrier Lowering (DIBL)
+
+The scripts also generate graphs for easy comparison.
+8. Geometry Variations
+
+The device dimensions can be changed to study their effect on electrical performance.
+
+Parameter
+	
+
+Values Tested
+
+Fin width
+	
+
+5, 7, 10, 15 nm
+
+Gate length
+	
+
+20, 30, 40, 60 nm
+
+Fin height
+	
+
+30, 40, 50 nm
+
+Oxide thickness
+	
+
+1, 2, 3 nm
+
+These variations help understand how device dimensions affect threshold voltage, drain current and short-channel effects.
+9. Future Scope
+
+The project can be extended by:
+
+    Studying quantum confinement effects.
+
+    Performing temperature-based simulations.
+
+    Changing gate materials to obtain a positive threshold voltage.
+
+    Replacing SiO₂ with high-k materials such as HfO₂.
+
+    Studying capacitance and frequency characteristics.
+
+    Analysing the effect of manufacturing variations.
+
+10. Disclaimer
+
+This project is developed for educational purposes using Synopsys Sentaurus TCAD. The results are simulation-based and may differ from actual fabricated devices.
+
+11. Conclusion
+
+A 3D Tri-Gate n-channel FinFET was designed and simulated using Synopsys Sentaurus TCAD.
+
+The project covers structure creation, mesh generation, electrical simulation and Id–Vg characterization. Python was used to extract important device parameters and generate plots.
+
+Geometry variations were also included to study how changes in device dimensions affect FinFET performance.
 
 
-```bash
-svisual Mesh_Files/finfet_balanced3_msh.tdr &
-```
 
-## Output plots (PNG)
 
-| File | Content |
-|---|---|
-| `Results/Id_Vg_log.png` | Id–Vg, log scale, Vd = 0.05 V and 0.8 V |
-| `Results/Id_Vg_linear.png` | Id–Vg, linear scale |
-| `Results/gm_Vg.png` | Transconductance gm vs Vg |
-| `Results/SS_Vg.png` | Local subthreshold swing vs Vg |
-| `Results/metrics.json` | Vth (constant-current and max-gm), SS, Ion, Ioff, Ion/Ioff, DIBL |
-| `Results/*_eDensity_*.png` | Electron density, mid-plane and cross-section |
-| `Results/*_ElectrostaticPotential_*.png` | Potential contours |
-| `Results/*_ElectricField_*.png` | Electric-field contours |
-
-## Geometry sweeps (design variations)
-
-`Python/run_sweep.py` patches the geometry in the SDE file, regenerates the mesh windows, runs the full flow for every
-case and plots the comparison (dimensions in nm):
-
-```bash
-python Python/run_sweep.py --param Wfin=5,7,10,15      # fin width
-python Python/run_sweep.py --param Lg=20,30,40,60      # gate length (short-channel effects)
-python Python/run_sweep.py --param Hfin=30,40,50       # fin height
-python Python/run_sweep.py --param Tox=1,2,3           # oxide thickness
-python Python/run_sweep.py --param Wfin=7,10 --param Lg=30,40 --grid   # all combinations
-python Python/run_sweep.py --param Wfin=5,10 --dry-run                 # only create case folders
-python Python/run_sweep.py --param Wfin=5,10 --collect-only            # re-plot finished runs
-```
-
-Output in `Results/sweeps/`: `sweep_summary.csv`, `IdVg_vs_<param>.png`, `metrics_vs_<param>.png`
-(Vth, SS, DIBL and Ion/Ioff versus the swept parameter).
-
-## Results
-
-Id–Vg, linear region (Vd = 0.05 V), gate swept from −0.5 V to 0.8 V on the refined mesh (46,010 elements).
-Extracted with `Python/plot_idvg.py` (constant-current Vth uses Id = 1e-7 A).
-
-| Quantity | Vd = 0.05 V | 
-|---|---|---|
-| Vth (constant current, 1e-7 A) | −0.172 V | 
-| Vth (maximum-gm extrapolation) | −0.122 V | 
-| Minimum subthreshold swing | 64.8 mV/dec | 
-| Id at Vg = −0.5 V | 1.0 × 10⁻¹² A | 
-| Id at Vg = 0 V | 4.0 µA | 
-| Ion (Vg = 0.8 V) | 20.0 µA | 
-| Peak transconductance gm | 41.1 µS |
-| DIBL | pending (needs the Vd = 0.8 V sweep) | 
-
-**Observations**
-
-- The subthreshold swing of about 65 mV/dec is close to the 60 mV/dec limit at 300 K, which shows the strong
-  electrostatic control of the wrapped gate on a 10 nm fin.
-- The threshold voltage is negative, so the device is normally-on at Vg = 0 V (Id = 4.0 µA). The cause is the n⁺
-  polysilicon gate on a lightly doped p-type channel, whose work-function difference shifts Vth negatively. For this
-  reason the usual Ion/Ioff with Ioff taken at Vg = 0 V is not meaningful here. Over the full −0.5 to 0.8 V window the
-  current changes by about seven orders of magnitude (1e-12 A to 2e-5 A).
-- The current flattens at high gate voltage, which is consistent with series resistance in the narrow source and drain
-  fin sections at the low drain bias of 0.05 V.
-- A positive Vth requires a different gate work function (for example a mid-gap metal gate, about 4.6 eV) and is
-  listed as a design variation.
-
-## Future scope
-
-- Quantum-confinement correction (density-gradient) for the 10 nm fin
-- Self-heating and temperature sweeps (250–400 K)
-- Gate work-function (mid-gap metal gate) to obtain a positive Vth, and high-k (HfO₂) variations
-- AC analysis: C–V, cut-off frequency fT
-- Variability: random fin width / line-edge roughness
-
-## Disclaimer
-
-This project is for educational and academic purposes only. Results depend on the defined structure, doping profiles,
-physical models and bias conditions used in Sentaurus TCAD. They are simulation outputs, not measured silicon-device
-data, and may differ from fabricated devices.
-
-## Conclusion
-
-This project covers the design and electrical characterisation of a 3D tri-gate FinFET in Sentaurus TCAD: structure
-creation, 3D mesh generation, Id–Vg simulation, automated parameter extraction (Vth, SS, DIBL, Ion/Ioff) and
-geometry-variation studies.
