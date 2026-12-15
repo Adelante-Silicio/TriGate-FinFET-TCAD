@@ -1,16 +1,32 @@
-# Sentaurus generated files
+
 *.tdr
+# keep the structure and mesh files:
+!Mesh_Files/*.tdr
 *.plt
 *.log
-*_bnd.*
-*_msh.tdr
+*.out
 *.sat
 *.rcf
-n*_*.cmd
-# Python
+flex*.log
+nohup.out
+
+# ---- Local working folders ------
+Backup/
+Logs/
+SVisual/
+
+# ---- Python ----
 __pycache__/
 *.pyc
-# Sweep case folders (keep summary + PNGs)
+.venv/
+
+# ---- Geometry sweep case folders (keep only summary files) ----
 Results/sweeps/*/
 !Results/sweeps/*.png
 !Results/sweeps/*.csv
+
+# ---- Results that ARE committed ----
+!Results/*.png
+!Results/*.json
+!Results/*.csv
+!Results/images/*.png
