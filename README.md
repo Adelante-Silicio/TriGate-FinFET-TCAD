@@ -1,82 +1,41 @@
-D Tri-Gate n-FinFET TCAD Simulation
+# 3D Tri-Gate n-FinFET TCAD Simulation
 
-This project focuses on designing and simulating a 3D Tri-Gate n-channel FinFET using Synopsys Sentaurus TCAD.
+## Project Overview
 
-The project includes device structure creation, 3D mesh generation, electrical simulation, result analysis and geometry variations using Python.
-1. Device Specifications
+This project focuses on the design and simulation of a **3D Tri-Gate n-channel FinFET** using Synopsys Sentaurus TCAD.
 
-Parameter
-	
+The device structure was created, meshed and electrically simulated to study its performance. Python was used for result analysis, parameter extraction and graph generation.
 
-Value
+The project also includes geometry variations to understand how changes in device dimensions affect electrical characteristics.
 
-Device type
-	
+## 1. Device Specifications
 
-3D Tri-Gate n-FinFET
+| Parameter | Value |
+|---|---|
+| Device Architecture | 3D Tri-Gate n-FinFET |
+| Gate Length (Lg) | 40 nm |
+| Fin Width (Wfin) | 10 nm |
+| Fin Height (Hfin) | 40 nm |
+| Gate Oxide Thickness (Tox) | 2 nm |
+| Gate Material | n+ Poly-Silicon |
+| Gate Thickness | 20 nm |
+| Source/Drain Length | 30 nm each |
+| Channel Doping | Boron, 1 × 10¹⁶ cm⁻³ |
+| Source/Drain Doping | Arsenic, 1 × 10²⁰ cm⁻³ |
+| Gate Doping | Arsenic, 1 × 10²⁰ cm⁻³ |
 
-Gate length
-	
+## 2. Tools and Technologies
 
-40 nm
+- **Sentaurus Structure Editor (SDE):** Device structure creation.
+- **Sentaurus Mesh (SMesh):** 3D mesh generation.
+- **Sentaurus Device (SDevice):** Electrical simulation.
+- **Sentaurus Visual (SVisual):** Device visualization and contour plots.
+- **Python:** Result analysis and graph generation.
+- **Libraries:** NumPy, Matplotlib and h5py.
 
-Fin width
-	
+## 3. Project Directory Structure
 
-10 nm
-
-Fin height
-	
-
-40 nm
-
-Gate oxide thickness
-	
-
-2 nm
-
-Gate material
-	
-
-n+ Poly-Silicon
-
-Gate thickness
-	
-
-20 nm
-
-Source/Drain length
-	
-
-30 nm
-
-Channel doping
-	
-
-Boron, 1 × 10¹⁶ cm⁻³
-
-Source/Drain doping
-	
-
-Arsenic, 1 × 10²⁰ cm⁻³
-
-Gate doping
-	
-
-Arsenic, 1 × 10²⁰ cm⁻³
-2. Tools Used
-
-    Sentaurus Structure Editor (SDE)
-
-    Sentaurus Mesh (SMesh)
-
-    Sentaurus Device (SDevice)
-
-    Sentaurus Visual (SVisual)
-
-    Python (NumPy, Matplotlib, h5py)
-
-3. Project Structure
+```text
 TriGate-FinFET-TCAD/
 │
 ├── README.md
@@ -114,158 +73,137 @@ TriGate-FinFET-TCAD/
 └── Results/
     ├── FinFET_results.txt
     └── *.png
-4. Simulation Steps
+```
 
-The project was completed in the following stages:
+## 4. Simulation Methodology
 
-    Structure Creation: Created the silicon fin with source, channel and drain regions. Added a 2 nm SiO₂ layer and a gate covering the top and both sides of the fin.
+The simulation was carried out in the following stages.
 
-    Mesh Generation: Generated a 3D mesh with approximately 46,010 elements. Fine meshing was used around the channel and gate oxide.
+### Step 1: Device Structure Creation
 
-    Equilibrium Simulation: Simulated the device at zero bias to obtain its initial electrical condition.
+- Created the silicon fin with source, channel and drain regions.
+- Added a 2 nm SiO₂ gate oxide.
+- Designed the gate around the top and both sidewalls of the fin.
+- Connected all three gate sections to a common gate terminal.
 
-    Linear Region Simulation: Applied a drain voltage of 0.05 V and swept the gate voltage from −0.5 V to 0.8 V.
+### Step 2: 3D Mesh Generation
 
-    Saturation Region Simulation: Repeated the gate voltage sweep with a drain voltage of 0.8 V.
+- Generated a 3D mesh with approximately 46,010 elements.
+- Applied doping profiles to the channel, source, drain and gate.
+- Used finer mesh settings around the channel and gate oxide for better accuracy.
 
-    Result Analysis: Used Python to plot the results and calculate important device parameters.
+### Step 3: Equilibrium Simulation
 
-The physical models used include Fermi statistics, doping-dependent mobility, high-field saturation, normal-field mobility degradation and band-gap narrowing.
-5. Simulation Results
+Performed the initial simulation at zero bias using Poisson and coupled Poisson-electron-hole equations.
 
-The following results were obtained from the Id–Vg simulation at a drain voltage of 0.05 V.
+### Step 4: Id–Vg Simulation
 
-Parameter
-	
+Performed gate voltage sweeps under two drain bias conditions:
 
-Result
+| Operating Region | Drain Voltage | Gate Voltage Range |
+|---|---:|---|
+| Linear Region | 0.05 V | −0.5 V to 0.8 V |
+| Saturation Region | 0.8 V | −0.5 V to 0.8 V |
 
-Threshold voltage (constant current)
-	
+### Step 5: Post-Processing
 
-−0.172 V
+Used Python scripts to analyse simulation data, extract electrical parameters and generate plots.
 
-Threshold voltage (maximum gm)
-	
+## 5. Physical Models
 
-−0.122 V
+The following physical models were used in the simulation:
 
-Minimum Subthreshold Swing
-	
+- Fermi statistics
+- Doping-dependent mobility
+- High-field saturation
+- Normal-field mobility degradation
+- OldSlotboom band-gap narrowing
 
-64.8 mV/dec
+## 6. Simulation Results
 
-Drain current at Vg = −0.5 V
-	
+The following results were obtained from the linear-region simulation at VDS = 0.05 V.
 
-1 × 10⁻¹² A
+| Parameter | Extracted Value |
+|---|---:|
+| Threshold Voltage (Constant Current) | −0.172 V |
+| Threshold Voltage (Maximum gm) | −0.122 V |
+| Minimum Subthreshold Swing | 64.8 mV/dec |
+| Drain Current at VGS = −0.5 V | 1 × 10⁻¹² A |
+| Drain Current at VGS = 0 V | 4 µA |
+| ON Current at VGS = 0.8 V | 20 µA |
+| Peak Transconductance | 41.1 µS |
 
-Drain current at Vg = 0 V
-	
+**Note:** DIBL extraction is pending completion of the high-drain-voltage analysis.
 
-4 µA
+## 7. Result Analysis
 
-ON current at Vg = 0.8 V
-	
+The simulation results show the following:
 
-20 µA
+1. The minimum subthreshold swing is approximately 65 mV/dec.
+2. The threshold voltage is negative, indicating normally-on behaviour at zero gate bias.
+3. Drain current increases with increasing gate voltage.
+4. The tri-gate structure provides electrostatic control through the top and side surfaces of the fin.
+5. Current saturation at higher gate voltages is partly influenced by source and drain series resistance.
 
-Maximum transconductance
-	
+The negative threshold voltage is mainly associated with the work-function difference between the n+ polysilicon gate and the p-type channel.
 
-41.1 µS
+## 8. Python-Based Parameter Extraction
 
-Note: DIBL calculation is pending until the saturation-region results are processed.
-6. Observations
+Python scripts were developed to automatically extract the following parameters:
 
-    The device achieved a minimum subthreshold swing of approximately 65 mV/dec.
+- Threshold Voltage (Vth)
+- Subthreshold Swing (SS)
+- Drain Current (Id)
+- Transconductance (gm)
+- ON/OFF Current Ratio (Ion/Ioff)
+- Drain-Induced Barrier Lowering (DIBL)
 
-    The threshold voltage is negative, meaning the device is ON even at zero gate voltage.
+The scripts also generate plots for electrical characterization and comparison.
 
-    The drain current increases as the gate voltage increases.
+## 9. Geometry Variation Studies
 
-    The gate controls the channel through its top and two side surfaces.
+Different device dimensions can be tested to study their effect on electrical performance.
 
-    The current becomes less sensitive to gate voltage at higher gate voltages, partly due to source and drain resistance.
+| Parameter | Values |
+|---|---|
+| Fin Width (Wfin) | 5, 7, 10, 15 nm |
+| Gate Length (Lg) | 20, 30, 40, 60 nm |
+| Fin Height (Hfin) | 30, 40, 50 nm |
+| Oxide Thickness (Tox) | 1, 2, 3 nm |
 
-The negative threshold voltage is mainly related to the work function of the n+ polysilicon gate.
-7. Python-Based Analysis
+These variations help analyse the effects of device geometry on threshold voltage, drain current and short-channel behaviour.
 
-Python scripts are used to automatically analyse the simulation results.
+## 10. Future Scope
 
-The following parameters are extracted:
+The project can be extended with the following improvements:
 
-    Threshold voltage (Vth)
+- Quantum confinement analysis using the density-gradient model.
+- Temperature-dependent simulations.
+- Gate work-function engineering to achieve positive threshold voltage.
+- High-k dielectric materials such as HfO₂.
+- Capacitance-voltage (C–V) analysis.
+- Cut-off frequency (fT) extraction.
+- Process and device variability analysis.
 
-    Subthreshold swing (SS)
+## 11. Conclusion
 
-    Drain current (Id)
+A 3D Tri-Gate n-channel FinFET was successfully designed and simulated using Synopsys Sentaurus TCAD.
 
-    Transconductance (gm)
+The project covers device structure creation, 3D mesh generation, electrical simulation and Id–Vg characterization.
 
-    ON/OFF current ratio (Ion/Ioff)
+Python was used for automated result analysis and extraction of important electrical parameters. Geometry variation studies were also included to understand the impact of device dimensions on FinFET performance.
 
-    Drain-Induced Barrier Lowering (DIBL)
+## 12. Disclaimer
 
-The scripts also generate graphs for easy comparison.
-8. Geometry Variations
+This project is developed for educational and academic purposes. All results are based on TCAD simulations and depend on the device structure, doping profiles, physical models and applied bias conditions.
 
-The device dimensions can be changed to study their effect on electrical performance.
+The simulation results represent theoretical device behaviour and may differ from measurements of fabricated silicon devices.
 
-Parameter
-	
+---
 
-Values Tested
+## Project Information
 
-Fin width
-	
-
-5, 7, 10, 15 nm
-
-Gate length
-	
-
-20, 30, 40, 60 nm
-
-Fin height
-	
-
-30, 40, 50 nm
-
-Oxide thickness
-	
-
-1, 2, 3 nm
-
-These variations help understand how device dimensions affect threshold voltage, drain current and short-channel effects.
-9. Future Scope
-
-The project can be extended by:
-
-    Studying quantum confinement effects.
-
-    Performing temperature-based simulations.
-
-    Changing gate materials to obtain a positive threshold voltage.
-
-    Replacing SiO₂ with high-k materials such as HfO₂.
-
-    Studying capacitance and frequency characteristics.
-
-    Analysing the effect of manufacturing variations.
-
-10. Disclaimer
-
-This project is developed for educational purposes using Synopsys Sentaurus TCAD. The results are simulation-based and may differ from actual fabricated devices.
-
-11. Conclusion
-
-A 3D Tri-Gate n-channel FinFET was designed and simulated using Synopsys Sentaurus TCAD.
-
-The project covers structure creation, mesh generation, electrical simulation and Id–Vg characterization. Python was used to extract important device parameters and generate plots.
-
-Geometry variations were also included to study how changes in device dimensions affect FinFET performance.
-
-
-
-
+**Project:** 3D Tri-Gate n-FinFET TCAD Simulation  
+**Domain:** Semiconductor Device Modelling and Simulation  
+**Tools:** Synopsys Sentaurus TCAD and Python  
+**Focus:** 3D Device Design, Electrical Characterization and Parameter Analysis
